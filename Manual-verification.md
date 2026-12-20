@@ -1,47 +1,35 @@
-# Verify UTI-Patch.bsdiff with HexEd.it
+# Manual verification · Untangle the Internet Demo 0.4.14
 
-**Demo 0.4.12** · Steam Build ID 27545041
+Use this guide to reproduce [UTI-Patch.bsdiff](./UTI-Patch.bsdiff) on a disposable copy of the Windows DLL. For installation, follow the [README](./README.md). The DLL hash identifies the build.
 
-> [!IMPORTANT]
-> **For verification only.** Use the [automated patch in the README](./README.md) for installation. This guide recreates the expected output on a disposable copy so you can compare it byte for byte with the automated result.
+1. Complete the automated verification in the README. Keep the resulting `UntangleTheInternet.Runtime.dll` in a folder named `automated`.
+2. Create a sibling folder named `manual`. Copy the original, clean DLL there as `UntangleTheInternet.Runtime.dll`. Its size must be **3,421,696 bytes** and its SHA-256 must be `fe9448af9a23f16fb29cdfc4b6961a2d0d0f952c90173ad038c815f4ef02ca62`.
+3. Open the manual copy in [HexEd.it](https://hexed.it/) or another hex editor that supports overwrite and insertion. Keep the installed DLL and backups untouched.
 
-## Prepare the comparison
+## How to apply the edits
 
-1. Follow the [README](./README.md) through **Verify the patched DLL**.
-2. Make a second working copy of the clean DLL. The input must be **3,419,648 bytes** with the SHA-256 below.
+Use **file offsets** measured from the start of the clean file. Complete all **12 overwrites** before the **single insertion** in step 13. Inserting early moves the address used by step 12.
 
-```text
-36a1bd91223a9eabcbb60fecfffe2243279b145342f9c1546bdc38d94f881557
-```
+1. In HexEd.it, press **Ctrl+G**, enter the address including `0x`, and press **Enter**. Check the current address and every byte in the **Original** block. Stop on any mismatch.
+2. Copy the entire **Replacement** block. Click its starting byte in the hex grid with no range selected, then press **Ctrl+V**.
+3. Choose **Hexadecimal Values** and **Overwrite the bytes at the cursor position**. Check the resulting bytes. The file must stay at **3,421,696 bytes** through step 12.
 
-3. Create an empty `manual` folder next to `automated`. Use it for the verification output only.
-4. Open [HexEd.it](https://hexed.it/) in a desktop browser. Click **Open file** and select the disposable clean copy. Keep this guide open in another tab.
+The game initially disables rack ports in `CableSystem.BuildDemoCables` at `0x0008A879`. It reactivates the two endpoints of each rack record at `0x0008A8E6` and `0x0008A8ED`. The expanded table supplies all 4,000 rack endpoints to that existing code. Step 6 removes the branch that disabled eight trunk ports and assigns trunk IDs 2001–2005. The Main Line keeps ID 2000.
 
-> [!WARNING]
-> Complete edits 1–10 in **overwrite** mode before doing the **insertion** in step 11. The insertion moves the last part of the file, including the address used in step 10. Changing the progress multiplier alone leaves most cables unavailable.
-
-## How to apply each overwrite
-
-1. Press **Ctrl+G** in HexEd.it. Enter the start address with its `0x` prefix, press **Enter**, and check **Current Address**. All addresses are measured from the beginning of the file.
-2. Match the entire **Original** block at that address. If any byte differs, stop and recheck the address and input file.
-3. Copy the entire **Replacement** block using GitHub’s copy button. Click the first byte at the start address in the hex grid. Leave the rest unselected.
-4. Press **Ctrl+V**. In **Insert clipboard data**, choose **Overwrite the bytes at the cursor position** and **Hexadecimal Values**. Confirm, then check the result against the replacement.
-5. Repeat for the next edit. The file must stay **3,419,648 bytes** through step 10. If it grows early, undo that paste before continuing.
-
-### 1. Increase the code section size
+### 1. Increase the PE code size
 
 Overwrite at `0x0000009C` · 4 bytes
 
 **Original**
 
 ```text
-00 26 34 00
+00 2E 34 00
 ```
 
 **Replacement**
 
 ```text
-00 A6 34 00
+00 AE 34 00
 ```
 
 ### 2. Increase the loaded image size
@@ -85,28 +73,28 @@ Overwrite at `0x00000180` · 96 bytes
 **Original**
 
 ```text
-84 24 34 00 00 20 00 00 00 26 34 00 00 02 00 00
+14 2D 34 00 00 20 00 00 00 2E 34 00 00 02 00 00
 00 00 00 00 00 00 00 00 00 00 00 00 20 00 00 60
 2E 72 73 72 63 00 00 00 F0 02 00 00 00 60 34 00
-00 04 00 00 00 28 34 00 00 00 00 00 00 00 00 00
+00 04 00 00 00 30 34 00 00 00 00 00 00 00 00 00
 00 00 00 00 40 00 00 40 2E 72 65 6C 6F 63 00 00
-0C 00 00 00 00 80 34 00 00 02 00 00 00 2C 34 00
+0C 00 00 00 00 80 34 00 00 02 00 00 00 34 34 00
 ```
 
 **Replacement**
 
 ```text
-00 A3 34 00 00 20 00 00 00 A6 34 00 00 02 00 00
+00 AB 34 00 00 20 00 00 00 AE 34 00 00 02 00 00
 00 00 00 00 00 00 00 00 00 00 00 00 20 00 00 60
 2E 72 73 72 63 00 00 00 F0 02 00 00 00 E0 34 00
-00 04 00 00 00 A8 34 00 00 00 00 00 00 00 00 00
+00 04 00 00 00 B0 34 00 00 00 00 00 00 00 00 00
 00 00 00 00 40 00 00 40 2E 72 65 6C 6F 63 00 00
-0C 00 00 00 00 00 35 00 00 02 00 00 00 AC 34 00
+0C 00 00 00 00 00 35 00 00 02 00 00 00 B4 34 00
 ```
 
-### 5. Set the finish multiplier to 1.0
+### 5. Change the inlined multiplier in DemoEdition.EndAt from 0.15 to 1.0
 
-Overwrite at `0x0000D210` · 4 bytes
+Overwrite at `0x0000D354` · 4 bytes
 
 **Original**
 
@@ -120,15 +108,15 @@ Overwrite at `0x0000D210` · 4 bytes
 00 00 80 3F
 ```
 
-### 6. Build all five trunks with unique IDs
+### 6. Build a trunk for every sector with ID 2001 + sector index
 
-Overwrite at `0x0008A75D` · 40 bytes
+Overwrite at `0x0008AB69` · 40 bytes
 
 **Original**
 
 ```text
-11 0F 2C 19 11 12 11 13 17 25 13 0E 7D F3 28 00
-04 11 0E 7D F3 28 00 04 38 C8 00 00 00 73 6D 2D
+11 0F 2C 19 11 12 11 13 17 25 13 0E 7D F8 28 00
+04 11 0E 7D F8 28 00 04 38 C8 00 00 00 73 72 2D
 00 06 25 20 D1 07 00 00
 ```
 
@@ -136,13 +124,29 @@ Overwrite at `0x0008A75D` · 40 bytes
 
 ```text
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-00 00 00 00 00 00 00 00 00 00 73 6D 2D 00 06 25
+00 00 00 00 00 00 00 00 00 00 73 72 2D 00 06 25
 20 D1 07 00 00 11 0F 58
 ```
 
-### 7. Allocate 8,000 integers for the rack cable table
+### 7. Allow CableSystem.RestoredPercent to reach 100
 
-Overwrite at `0x00151EE3` · 4 bytes
+Overwrite at `0x00096910` · 1 byte
+
+**Original**
+
+```text
+63
+```
+
+**Replacement**
+
+```text
+64
+```
+
+### 8. Allocate 8,000 integers in the DemoCableTable initializer
+
+Overwrite at `0x001523AB` · 4 bytes
 
 **Original**
 
@@ -156,9 +160,27 @@ Overwrite at `0x00151EE3` · 4 bytes
 40 1F 00 00
 ```
 
-### 8. Set the table size to 32,000 bytes
+### 9. Point DemoEdition.EndShare at the existing 1.0 constant
 
-Overwrite at `0x002823F4` · 4 bytes
+Overwrite at `0x0026FFFC` · 4 bytes
+
+**Original**
+
+```text
+ED 0B 00 00
+```
+
+**Replacement**
+
+```text
+E3 00 00 00
+```
+
+Only the metadata reference changes here. Other settings share the old 0.15 value. Editing that shared value would also change unrelated settings.
+
+### 10. Set the cable data size to 32,000 bytes
+
+Overwrite at `0x00282AFA` · 4 bytes
 
 **Original**
 
@@ -172,25 +194,25 @@ Overwrite at `0x002823F4` · 4 bytes
 00 7D 00 00
 ```
 
-### 9. Point the cable data field to the new table
+### 11. Point the cable field at the expanded table
 
-Overwrite at `0x00293264` · 4 bytes
+Overwrite at `0x0029399C` · 4 bytes
 
 **Original**
 
 ```text
-02 03 1D 00
+4A 08 1D 00
 ```
 
 **Replacement**
 
 ```text
-00 46 34 00
+00 4E 34 00
 ```
 
-### 10. Update the version resource address before insertion
+### 12. Move the version resource address before insertion
 
-Overwrite at `0x00342848` · 4 bytes
+Overwrite at `0x00343048` · 4 bytes
 
 **Original**
 
@@ -204,22 +226,21 @@ Overwrite at `0x00342848` · 4 bytes
 58 E0 34 00
 ```
 
-### 11. Insert the complete cable table and padding
+### 13. Insert the cable table and padding
 
-This is the only step that increases the file size.
-
-1. Go to `0x00342800`. Check the following 24 bytes at that address. Leave the cursor on the first byte.
+Go to `0x00343000`. Verify these 24 bytes before inserting anything.
 
 ```text
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00
 10 00 00 00 18 00 00 80
 ```
 
-2. Expand the section below and copy the entire code block with its copy button. It contains **32,768 bytes** including the trailing zeros. Do not omit those zeros.
-3. Return to `0x00342800` in the hex grid with no range selected. Press **Ctrl+V** and choose **Insert the data at the cursor position** and **Hexadecimal Values**. Confirm once. The existing bytes must shift forward.
+Expand the block below and copy all **32,768 bytes** using the copy button. This includes 2,000 records of 16 bytes each, then 768 bytes of zero padding. Each record contains four little-endian integers in order — cable ID, first port, second port and cable type.
+
+At `0x00343000` with no range selected, press **Ctrl+V**. Choose **Hexadecimal Values** and **Insert the data at the cursor position**. Confirm once. The original bytes must move forward.
 
 <details>
-<summary>Show the 32,768 bytes to insert at 0x00342800</summary>
+<summary>Show the 32,768 bytes to insert at 0x00343000</summary>
 
 ```text
 00 00 00 00 3F 00 00 00 78 00 00 00 00 00 00 00
@@ -2274,21 +2295,14 @@ CF 07 00 00 0B 0F 00 00 1C 0F 00 00 01 00 00 00
 
 </details>
 
-The file should now be **3,452,416 bytes**. At `0x00342800`, the first 16 bytes should be `00 00 00 00 3F 00 00 00 78 00 00 00 00 00 00 00`. The original 24 bytes you checked should now begin at `0x0034A800`.
+The new size must be **3,454,464 bytes**. The original 24 bytes now begin at `0x0034B000`. The inserted block has SHA-256 `721d4e5609355513b1e4f540fbd39770401ebea8f1e779fbe49535f27797a728`.
 
-## Compare the two files
+## Compare the files
 
-Choose **Save as** or **Export** and save the edited copy as `manual\UntangleTheInternet.Runtime.dll`. Open PowerShell in the folder containing both `manual` and `automated`, then run these commands.
-
-```powershell
-(Get-FileHash .\manual\UntangleTheInternet.Runtime.dll -Algorithm SHA256).Hash
-fc.exe /b .\automated\UntangleTheInternet.Runtime.dll .\manual\UntangleTheInternet.Runtime.dll
-```
-
-The manual copy should be **3,452,416 bytes** and have the following SHA-256. The binary comparison should report no differences.
+Save or export the edited file as `manual\UntangleTheInternet.Runtime.dll`. Comparing the two should report no differences. Both DLLs must have this SHA-256.
 
 ```text
-5c00f5473825983cb46ec50536bf5239961fe03dc8b03ce24d50a8af24dabb91
+a776a7529d6e9a119014db1c4feec25ac8ba03efc5a5a7b8cbb6d829c7d02000
 ```
 
-If the files differ, check each hash against the expected value. For a manual mismatch, recheck the ten overwrite addresses and the single insertion. For an automated mismatch, repeat the [automated procedure](./README.md) with a verified clean DLL. Only install the verified automated output. You can discard the manual copy after comparison.
+If either hash differs, leave the installed DLL untouched. For a manual mismatch, recheck the 12 offsets and the insertion length. For an automated mismatch, verify both input hashes in the [README](./README.md) and start again from a clean DLL.
