@@ -6,7 +6,7 @@ Both methods use your own copy of the game and a desktop browser.
 
 Use either method below. Both produce the same DLL. 
 
-- [Method A · Apply the BSDIFF patch](#method-a) is the quickest option. Download the [326-byte patch](./UntangleTheInternet.Runtime.dll.bsdiff) and use bsdiff-wasm.
+- [Method A · Apply the BSDIFF patch](#method-a) is the quickest option. Download the [326-byte patch](./UTI-Patch.bsdiff) and use bsdiff-wasm.
 - [Method B · Edit six byte ranges in HexEd.it](#method-b) requires no patch download.
 
 > [!IMPORTANT]
