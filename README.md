@@ -27,7 +27,7 @@ The original file must be **3,371,520 bytes**. Compare the entire hash below, ig
 <a id="method-a"></a>
 ## Method A · Apply the BSDIFF patch
 
-1. Open [UTI-Patch.bsdiff](./UTI-Patch.bsdiff) on GitHub and click **Download raw file**. The patch is **326 bytes**.
+1. Either download the current release's source code files, or open [UTI-Patch.bsdiff](./UTI-Patch.bsdiff) on GitHub and click **Download raw file**. The patch is **326 bytes**.
 2. Open [bsdiff-wasm](https://kairi003.github.io/bsdiff-wasm/) and scroll to **bspatch**, the lower section. The upper **bsdiff** section creates a patch.
 3. In **OldFile**, select your clean working copy of `UntangleTheInternet.Runtime.dll`.
 4. In **PatchFile**, select `UTI-Patch.bsdiff`. Click **run** in the **bspatch** section.
