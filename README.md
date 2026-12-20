@@ -4,8 +4,8 @@
 
 Navigate to offset 0000D210
 
-Find the following four bytes: 9A 99 19 3E
-Overwrite them with: 00 00 80 3F
+Find the following four bytes: `9A 99 19 3E`
+Overwrite them with: `00 00 80 3F`
 
 ## Untangle the Internet Demo · Cairo progress and cable patch
 
