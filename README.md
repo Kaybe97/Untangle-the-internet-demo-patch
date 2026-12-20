@@ -1,4 +1,4 @@
-# Demo Version 0.4.12 renders this patch obsolete
+# Demo Version 0.4.12 renders the 0.4.11 patch obsolete
 
 0.4.12 version of the demo has restored the cables for sector 2-5. Only a minor patch to the UntangleTheInternet.Runtime.dll in UntangleTheInternet_Data/Managed needs to be made in a hex editor.
 
