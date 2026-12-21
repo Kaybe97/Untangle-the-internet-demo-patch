@@ -1,47 +1,43 @@
 # Untangle the Internet Demo · Cairo progress and cable patch
 
-This guide covers **Demo 0.4.14** - Steam Build ID 27552270
+For **Demo 0.4.15** (Steam Build ID 27562277) identified by the DLL hash below. This patch enables all rack cables and sector trunks, leaves no ports disabled, and lets the counter reach 100%.
+
+## Back up and check the input
+
+1. Close the game. Back up your saves outside the game folder. The default save location is `%USERPROFILE%\AppData\LocalLow\Loudbox Games\Untangle The Internet\UntangleTheInternet\saves`.
+2. Open `UntangleTheInternet_Data\Managed` in the game installation. Copy `UntangleTheInternet.Runtime.dll` to a separate backup folder and keep it untouched. Make a second copy in a working folder.
+3. Extract the release ZIP into the working folder, or download [UTI-Patch.bsdiff](./UTI-Patch.bsdiff) using **Download raw file** on GitHub. 
+
+| Input | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Clean DLL | 3,421,696 | `b865bd58d8dc4d6a1a0dc2887484b9294e9c5fd2d90b4bc6fd9ec7ddbf36c980` |
 
 > [!IMPORTANT]
-> **I strongly recommend using the automated patch for installation.** It applies all changes in one step, including the 32,768-byte cable table and padding. A single misplaced byte in a manual edit can prevent the game from loading. Start with a clean Windows demo DLL and verify both hashes below.
+> Stop on any mismatch. Ignore letter case in hashes. BSDIFF40 does not validate the input version. Apply the patch once to a clean DLL.
 
-## Back up the game and check the DLL
+## Apply the patch
 
-1. Close the game and back up your saves. The default save folder is `%USERPROFILE%\AppData\LocalLow\Loudbox Games\Untangle The Internet\UntangleTheInternet\saves`.
-2. In the game installation folder, open `UntangleTheInternet_Data\Managed`. Copy `UntangleTheInternet.Runtime.dll` into a working folder. Keep another untouched copy in a separate backup folder outside the game.
+Create an empty folder named `automated` inside the working folder. Choose one method.
 
-The clean DLL must be **3,421,696 bytes** and have this SHA-256.
+- **Browser** — Open [bsdiff-wasm](https://kairi003.github.io/bsdiff-wasm/) and scroll to the lower **bspatch** section. Select the clean working DLL for **OldFile** and `UTI-Patch.bsdiff` for **PatchFile**. Click **run**. Move the download into `automated` and rename it to `UntangleTheInternet.Runtime.dll`. Show file extensions in Windows to check the name.
 
-```text
-fe9448af9a23f16fb29cdfc4b6961a2d0d0f952c90173ad038c815f4ef02ca62
-```
 
-> [!IMPORTANT]
-> Stop if either value differs. Ignore capitalization when comparing hashes. The same version label can appear on different DLLs.
+## Verify and install
 
-## Apply the automated patch
+From the working folder, check the patched DLL.
 
-1. Open [UTI-Patch.bsdiff](./UTI-Patch.bsdiff) on GitHub and click **Download raw file**, or use the file from the extracted release. Check that it is **8,628 bytes**.
-2. Open [bsdiff-wasm](https://kairi003.github.io/bsdiff-wasm/) and scroll to **bspatch**, the lower section. The upper **bsdiff** section creates patches.
-3. For **OldFile**, select the clean working copy of `UntangleTheInternet.Runtime.dll`. For **PatchFile**, select `UTI-Patch.bsdiff`.
-4. Click **run** in the **bspatch** section. Move the downloaded DLL to a separate output folder and rename it to `UntangleTheInternet.Runtime.dll`. Make sure Windows shows file extensions.
-
-## Verify the patched DLL
-
-The patched DLL must be **3,454,464 bytes** and have this SHA-256.
+The result must be **3,454,464 bytes** with this SHA-256.
 
 ```text
-a776a7529d6e9a119014db1c4feec25ac8ba03efc5a5a7b8cbb6d829c7d02000
+6d3cbd621fca397f40f938b23a7363829ecae4ed89b36b6dac094ded06102647
 ```
 
-If either value differs, leave the installed DLL untouched. Check that you downloaded the raw 8,628-byte patch and used the correct **OldFile**. Start again with a clean copy.
+If either value differs, leave the installed DLL untouched and recheck both inputs. Otherwise, with the game closed, copy the verified DLL from `automated` into `UntangleTheInternet_Data\Managed`, replacing the original.
 
-## Install or restore
+## Roll back
 
-With the game closed, copy the verified DLL into `UntangleTheInternet_Data\Managed`, replacing the file of the same name. Start a fresh solo slot. Check that you can connect cables beyond the first row of each sector and continue past 301 connections.
+Close the game and restore the backed-up original DLL and pre-patch saves. Check the restored DLL against the clean hash above. Keep saves from different cable layouts separate.
 
-To undo the patch, close the game, restore the original DLL from your backup and use your pre-patch saves.
+## Verification scope
 
-## Optional verification
-
-The [HexEd.it verification guide](./Manual-verification.md) documents every byte change for anyone who wants to audit the automated patch or attempt a manual installation (not recommended). Do not apply the edits to the patched DLL.
+The binary patch and the [manual hex edits](./Manual-verification.md) produce identical DLLs.
